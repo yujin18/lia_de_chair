@@ -164,11 +164,41 @@
         </section>
 
         <!-- 2. INTERFACE HUMAIN -->
-        <section id="human-view" class="hidden flex-1 flex flex-col max-w-3xl w-full mx-auto h-[calc(100vh-170px)]">
-            <div class="flex-1 bg-surface border border-borderSubtle rounded-2xl flex flex-col overflow-hidden shadow-sm">
-                <div class="px-5 py-3 border-b border-borderSubtle bg-paper/60 flex items-center justify-between">
-                    <span class="font-mono text-[11px] uppercase tracking-wider text-muted">Interface de requête</span>
-                    <span id="human-status-indicator" class="font-mono text-[10px] text-muted uppercase tracking-wider">En attente</span>
+        <section id="human-view" class="hidden flex-1 flex flex-col lg:flex-row gap-4 w-full mx-auto h-[calc(100vh-170px)] min-h-0">
+            <!-- Tiroir / Barre latérale de conversations (style IA générative) -->
+            <aside id="human-sidebar" class="hidden lg:flex flex-col w-64 shrink-0 bg-surface border border-borderSubtle rounded-2xl overflow-hidden shadow-sm">
+                <div class="p-3 border-b border-borderSubtle bg-paper/70 flex items-center justify-between gap-2">
+                    <span class="font-mono text-[11px] uppercase tracking-wider text-muted">Conversations</span>
+                    <button id="new-chat-btn" type="button" class="px-2.5 py-1 rounded-lg bg-ink text-white hover:bg-neutral-800 text-xs font-mono transition-colors">
+                        + Nouveau
+                    </button>
+                </div>
+                <div id="session-list" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
+            </aside>
+
+            <!-- Tiroir mobile -->
+            <div id="human-drawer-backdrop" class="fixed inset-0 z-40 hidden bg-ink/30 lg:hidden">
+                <aside id="human-drawer-mobile" class="w-72 max-w-[82vw] h-full bg-surface border-r border-borderSubtle flex flex-col shadow-xl">
+                    <div class="p-3.5 border-b border-borderSubtle bg-paper/70 flex items-center justify-between gap-2">
+                        <span class="font-mono text-[11px] uppercase tracking-wider text-muted">Conversations</span>
+                        <div class="flex items-center gap-1.5">
+                            <button id="new-chat-btn-mobile" type="button" class="px-2.5 py-1 rounded-lg bg-ink text-white text-xs font-mono">+ Nouveau</button>
+                            <button id="close-drawer-btn" type="button" class="px-2 py-1 rounded-lg border border-borderSubtle text-xs font-mono text-muted">✕</button>
+                        </div>
+                    </div>
+                    <div id="session-list-mobile" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
+                </aside>
+            </div>
+
+            <div class="flex-1 flex flex-col min-w-0 bg-surface border border-borderSubtle rounded-2xl overflow-hidden shadow-sm">
+                <div class="px-4 sm:px-5 py-3 border-b border-borderSubtle bg-paper/60 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <button id="open-drawer-btn" type="button" class="lg:hidden px-2 py-1 rounded-lg border border-borderSubtle bg-surface text-xs font-mono text-ink shrink-0">
+                            ☰ Historique
+                        </button>
+                        <span id="current-session-title" class="font-mono text-[11px] uppercase tracking-wider text-muted truncate">Interface de requête</span>
+                    </div>
+                    <span id="human-status-indicator" class="font-mono text-[10px] text-muted uppercase tracking-wider shrink-0">En attente</span>
                 </div>
 
                 <div id="chat-messages" class="flex-1 overflow-y-auto p-5 space-y-6">
@@ -419,6 +449,169 @@
         let completedRequestsCount = 0;
         let generatedCharsCount = 0;
 
+        // Gestion multi-sessions (tiroir style IA générative)
+        const SESSIONS_KEY = 'lia_human_sessions_v1';
+        const ACTIVE_SESSION_KEY = 'lia_human_active_session_v1';
+        const LEGACY_IDS_KEY = 'lia_human_prompt_ids';
+        let humanSessions = [];
+        let activeSessionId = null;
+
+        function loadHumanSessions() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(SESSIONS_KEY) || '[]');
+                humanSessions = Array.isArray(raw) ? raw : [];
+            } catch (e) {
+                humanSessions = [];
+            }
+
+            if (humanSessions.length === 0) {
+                let legacyIds = [];
+                try {
+                    legacyIds = JSON.parse(localStorage.getItem(LEGACY_IDS_KEY) || '[]');
+                } catch (e) {}
+                const defaultSession = {
+                    id: 'default',
+                    title: 'Conversation principale',
+                    createdAt: Date.now(),
+                    promptIds: Array.isArray(legacyIds) ? legacyIds : []
+                };
+                humanSessions = [defaultSession];
+                saveHumanSessions();
+            }
+
+            const savedActive = localStorage.getItem(ACTIVE_SESSION_KEY);
+            if (savedActive && humanSessions.some(s => s.id === savedActive)) {
+                activeSessionId = savedActive;
+            } else {
+                activeSessionId = humanSessions[0].id;
+            }
+        }
+
+        function saveHumanSessions() {
+            try {
+                localStorage.setItem(SESSIONS_KEY, JSON.stringify(humanSessions.slice(0, 50)));
+                if (activeSessionId) {
+                    localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
+                }
+            } catch (e) {}
+        }
+
+        function getActiveSession() {
+            return humanSessions.find(s => s.id === activeSessionId) || humanSessions[0];
+        }
+
+        function createNewSession() {
+            const id = 'sess_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+            const session = {
+                id,
+                title: 'Nouvelle conversation',
+                createdAt: Date.now(),
+                promptIds: []
+            };
+            humanSessions.unshift(session);
+            activeSessionId = id;
+            saveHumanSessions();
+            resetChatMessagesUI();
+            renderSessionLists();
+            renderHumanChat();
+        }
+
+        function switchSession(id) {
+            if (!humanSessions.some(s => s.id === id)) return;
+            activeSessionId = id;
+            saveHumanSessions();
+            resetChatMessagesUI();
+            renderSessionLists();
+            renderHumanChat();
+            closeMobileDrawer();
+        }
+
+        function resetChatMessagesUI() {
+            displayedMessagesMap.clear();
+            typingIntervals.forEach(interval => clearInterval(interval));
+            typingIntervals.clear();
+            chatMessagesEl.innerHTML = `
+                <div class="flex flex-col space-y-1.5 fade-in">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-5 h-5 rounded-sm bg-ink flex items-center justify-center text-[10px] text-white font-mono">IA</div>
+                        <span class="font-mono text-[10px] text-muted uppercase tracking-wider">Synthèse Organique • Système prêt</span>
+                    </div>
+                    <div class="pl-7 text-sm sm:text-base leading-relaxed text-ink">
+                        Bonjour. Je suis votre assistant conversationnel propulsé par une main-d'œuvre cognitive humaine anonyme. Posez-moi une question.
+                    </div>
+                </div>
+            `;
+        }
+
+        function attachPromptToActiveSession(docId, promptText) {
+            loadHumanSessions();
+            const sess = getActiveSession();
+            if (!sess.promptIds.includes(docId)) {
+                sess.promptIds.push(docId);
+            }
+            if (!sess.title || sess.title === 'Nouvelle conversation') {
+                sess.title = promptText.slice(0, 32) + (promptText.length > 32 ? '…' : '');
+            }
+            humanSessions = [sess, ...humanSessions.filter(s => s.id !== sess.id)];
+            activeSessionId = sess.id;
+            saveHumanSessions();
+            renderSessionLists();
+        }
+
+        function renderSessionLists() {
+            const sessionListEl = document.getElementById('session-list');
+            const sessionListMobileEl = document.getElementById('session-list-mobile');
+            const titleEl = document.getElementById('current-session-title');
+            const activeSess = getActiveSession();
+            if (titleEl && activeSess) {
+                titleEl.textContent = activeSess.title || 'Interface de requête';
+            }
+
+            const buildHtml = (container) => {
+                if (!container) return;
+                container.innerHTML = '';
+                humanSessions.forEach(s => {
+                    const isActive = s.id === activeSessionId;
+                    const sessionPrompts = allPrompts.filter(p =>
+                        (p.sessionId && p.sessionId === s.id) || (s.promptIds || []).includes(p.id)
+                    );
+                    const pendingInSession = sessionPrompts.some(p => p.status === 'pending' || p.status === 'claimed');
+                    const answeredInSession = sessionPrompts.some(p => p.status === 'answered');
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `w-full text-left px-3 py-2.5 rounded-xl transition-all flex items-center justify-between gap-2 ${
+                        isActive ? 'bg-ink text-white' : 'hover:bg-aiBg text-ink'
+                    }`;
+                    btn.innerHTML = `
+                        <div class="min-w-0 flex-1">
+                            <div class="text-xs font-medium truncate">${escapeHtml(s.title || 'Conversation')}</div>
+                            <div class="font-mono text-[10px] ${isActive ? 'text-neutral-300' : 'text-muted'}">
+                                ${sessionPrompts.length} msg${sessionPrompts.length > 1 ? 's' : ''}
+                            </div>
+                        </div>
+                        <span class="w-2 h-2 rounded-full shrink-0 ${
+                            pendingInSession ? 'bg-amber-400 animate-pulse' : (answeredInSession ? 'bg-emerald-500' : 'bg-neutral-300')
+                        }"></span>
+                    `;
+                    btn.addEventListener('click', () => switchSession(s.id));
+                    container.appendChild(btn);
+                });
+            };
+
+            buildHtml(sessionListEl);
+            buildHtml(sessionListMobileEl);
+        }
+
+        function openMobileDrawer() {
+            const backdrop = document.getElementById('human-drawer-backdrop');
+            if (backdrop) backdrop.classList.remove('hidden');
+        }
+        function closeMobileDrawer() {
+            const backdrop = document.getElementById('human-drawer-backdrop');
+            if (backdrop) backdrop.classList.add('hidden');
+        }
+
         // État clic secret admin
         let dotClickTimestamps = [];
 
@@ -492,6 +685,8 @@
                 humanView.classList.remove('hidden');
                 switchToHumanBtn.className = 'px-3 py-1.5 rounded-md transition-all bg-surface text-ink shadow-sm';
                 switchToWorkerBtn.className = 'px-3 py-1.5 rounded-md transition-all text-muted hover:text-ink flex items-center space-x-1.5';
+                loadHumanSessions();
+                renderSessionLists();
                 renderHumanChat();
             } else if (role === 'worker') {
                 workerView.classList.remove('hidden');
@@ -611,10 +806,13 @@
             humanStatusIndicator.textContent = "Transmission...";
 
             try {
+                loadHumanSessions();
+                const activeSess = getActiveSession();
                 const promptsCol = collection(db, 'artifacts', appId, 'public', 'data', 'prompts');
                 const docRef = await addDoc(promptsCol, {
                     text,
                     authorId: currentUser.uid,
+                    sessionId: activeSess.id,
                     status: 'pending',
                     workerId: null,
                     responseText: null,
@@ -622,11 +820,12 @@
                     createdAtMs: Date.now(),
                     answeredAtMs: null
                 });
+                attachPromptToActiveSession(docRef.id, text);
                 try {
-                    const prev = JSON.parse(localStorage.getItem('lia_human_prompt_ids') || '[]');
+                    const prev = JSON.parse(localStorage.getItem(LEGACY_IDS_KEY) || '[]');
                     if (!prev.includes(docRef.id)) {
                         prev.push(docRef.id);
-                        localStorage.setItem('lia_human_prompt_ids', JSON.stringify(prev.slice(-100)));
+                        localStorage.setItem(LEGACY_IDS_KEY, JSON.stringify(prev.slice(-100)));
                     }
                 } catch (e) {}
                 humanStatusIndicator.textContent = "En attente d'un travailleur";
@@ -639,8 +838,29 @@
         // Rendu du chat Humain
         function renderHumanChat() {
             if (!currentUser) return;
-            const savedHumanIds = new Set(JSON.parse(localStorage.getItem('lia_human_prompt_ids') || '[]'));
-            const myPrompts = allPrompts.filter(p => p.authorId === currentUser.uid || savedHumanIds.has(p.id));
+            loadHumanSessions();
+            const activeSess = getActiveSession();
+            const sessionIdSet = new Set(activeSess.promptIds || []);
+
+            // Synchroniser les prompts appartenant à la session active (ou legacy 'default')
+            const myPrompts = allPrompts.filter(p => {
+                if (sessionIdSet.has(p.id)) return true;
+                if (p.sessionId === activeSess.id) return true;
+                if (activeSess.id === 'default' && !p.sessionId && p.authorId === currentUser.uid) return true;
+                return false;
+            });
+
+            // Mettre à jour les titres de session si vide
+            humanSessions.forEach(s => {
+                if (s.title === 'Nouvelle conversation') {
+                    const firstP = allPrompts.find(p => p.sessionId === s.id || (s.promptIds || []).includes(p.id));
+                    if (firstP && firstP.text) {
+                        s.title = firstP.text.slice(0, 32) + (firstP.text.length > 32 ? '…' : '');
+                    }
+                }
+            });
+            saveHumanSessions();
+            renderSessionLists();
             let hasPending = false;
 
             myPrompts.forEach(p => {
@@ -1021,7 +1241,21 @@
                 .replace(/'/g, "&#039;");
         }
 
-        window.addEventListener('load', initAuthAndSync);
+        document.getElementById('new-chat-btn')?.addEventListener('click', createNewSession);
+        document.getElementById('new-chat-btn-mobile')?.addEventListener('click', () => {
+            createNewSession();
+            closeMobileDrawer();
+        });
+        document.getElementById('open-drawer-btn')?.addEventListener('click', openMobileDrawer);
+        document.getElementById('close-drawer-btn')?.addEventListener('click', closeMobileDrawer);
+        document.getElementById('human-drawer-backdrop')?.addEventListener('click', (e) => {
+            if (e.target.id === 'human-drawer-backdrop') closeMobileDrawer();
+        });
+
+        window.addEventListener('load', () => {
+            loadHumanSessions();
+            initAuthAndSync();
+        });
     </script>
 </body>
 </html>
