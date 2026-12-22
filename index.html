@@ -4,13 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SYNTHÈSE.organique — L'IA de Chair</title>
-    <!-- Chargement de Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Polices Inter (Interface) et JetBrains Mono (Métadonnées techniques) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    
     <script>
         tailwind.config = {
             theme: {
@@ -32,41 +29,22 @@
         }
     </script>
     <style>
-        body {
-            background-color: #F6F7F8;
-            color: #14171A;
-            -webkit-font-smoothing: antialiased;
-        }
-        /* Curseur clignotant façon terminal / IA */
+        body { background-color: #F6F7F8; color: #14171A; -webkit-font-smoothing: antialiased; }
         .cursor-blink::after {
-            content: '▋';
-            display: inline-block;
-            vertical-align: baseline;
-            animation: blink 1s step-end infinite;
-            margin-left: 2px;
-            font-size: 0.9em;
-            color: #14171A;
+            content: '▋'; display: inline-block; vertical-align: baseline;
+            animation: blink 1s step-end infinite; margin-left: 2px; font-size: 0.9em; color: #14171A;
         }
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0; }
-        }
-        /* Scrollbar minimaliste */
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #CFD6DD; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: #9AA5B1; }
-        /* Animation douce pour l'apparition des messages */
         .fade-in { animation: fadeIn 0.3s ease-out forwards; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans selection:bg-ink selection:text-white">
 
-    <!-- Barre de navigation supérieure persistante -->
     <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur-md border-b border-borderSubtle px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
         <div class="flex items-center space-x-3 cursor-pointer" id="brand-logo" title="Retour à l'accueil">
             <div class="w-6 h-6 rounded-sm bg-ink flex items-center justify-center">
@@ -78,14 +56,12 @@
             </div>
         </div>
 
-        <!-- Compteur de cerveaux connectés et sélecteur de rôle -->
         <div class="flex items-center space-x-3 sm:space-x-4">
             <div class="hidden sm:flex items-center space-x-2 font-mono text-[11px] text-muted bg-paper px-2.5 py-1 rounded-full border border-borderSubtle">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 <span id="online-count">--</span>
                 <span>cerveau(x) en ligne</span>
             </div>
-
             <div id="role-switcher-container" class="hidden items-center bg-aiBg p-0.5 rounded-lg border border-borderSubtle text-xs font-medium">
                 <button id="switch-to-human" class="px-3 py-1.5 rounded-md transition-all">Humain</button>
                 <button id="switch-to-worker" class="px-3 py-1.5 rounded-md transition-all flex items-center space-x-1.5">
@@ -96,31 +72,22 @@
         </div>
     </header>
 
-    <!-- Conteneur principal -->
     <main class="flex-1 flex flex-col w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-
-        <!-- 1. ÉCRAN D'ACCUEIL CONCEPTUEL -->
         <section id="landing-view" class="flex-1 flex flex-col items-center justify-center max-w-2xl mx-auto text-center py-8 fade-in">
             <div class="font-mono text-[11px] uppercase tracking-widest text-muted bg-surface border border-borderSubtle px-3 py-1 rounded-full mb-7">
                 Expérience d'intelligence artificielle simulée
             </div>
-            
             <h1 class="text-3xl sm:text-5xl font-medium tracking-tight text-ink mb-5 leading-tight">
                 Derrière chaque algorithme se cache un travailleur humain.
             </h1>
-            
             <p class="text-muted text-sm sm:text-base leading-relaxed mb-9 max-w-xl">
                 Plateforme de conversation générative sans silicium. Chaque requête est transmise en temps réel à un autre visiteur connecté qui vous répond en simulant une machine.
             </p>
-
-            <!-- Indicateur mobile -->
             <div class="sm:hidden flex items-center space-x-2 font-mono text-xs text-muted mb-7">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 <span id="online-count-mobile">--</span>
                 <span>cerveau(x) connecté(s)</span>
             </div>
-
-            <!-- Cartes de choix de rôle -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
                 <button id="select-human-btn" class="group text-left p-6 bg-surface border border-borderSubtle hover:border-ink rounded-2xl transition-all shadow-sm hover:shadow-md flex flex-col justify-between h-full">
                     <div>
@@ -131,13 +98,10 @@
                             </svg>
                         </div>
                         <h2 class="text-lg font-medium text-ink mb-2">Humain</h2>
-                        <p class="text-xs sm:text-sm text-muted leading-relaxed">
-                            Interrogez « l'IA ». Observez la latence, le streaming simulé et recevez une réponse organique.
-                        </p>
+                        <p class="text-xs sm:text-sm text-muted leading-relaxed">Interrogez « l'IA ». Observez la latence, le streaming simulé et recevez une réponse organique.</p>
                     </div>
                     <div class="mt-6 font-mono text-xs text-ink group-hover:underline">Entrer dans le chat →</div>
                 </button>
-
                 <button id="select-worker-btn" class="group text-left p-6 bg-ink text-white border border-ink hover:bg-neutral-800 rounded-2xl transition-all shadow-sm hover:shadow-md flex flex-col justify-between h-full">
                     <div>
                         <div class="flex items-center justify-between mb-4">
@@ -150,27 +114,22 @@
                             <span>Travailleur IA</span>
                             <span id="landing-pending-badge" class="hidden bg-white text-ink text-[10px] font-mono px-2 py-0.5 rounded-full">0</span>
                         </h2>
-                        <p class="text-xs sm:text-sm text-neutral-300 leading-relaxed">
-                            Passez derrière le rideau. Traitez la file d'attente sous contrainte de temps en maintenant une neutralité artificielle.
-                        </p>
+                        <p class="text-xs sm:text-sm text-neutral-300 leading-relaxed">Passez derrière le rideau. Traitez la file d'attente sous contrainte de temps en maintenant une neutralité artificielle.</p>
                     </div>
                     <div class="mt-6 font-mono text-xs text-white group-hover:underline">Ouvrir le terminal ouvrier →</div>
                 </button>
             </div>
-
             <div class="mt-8 font-mono text-[10px] text-muted">
                 ID de nœud neuronal : <span id="display-user-id" class="select-all text-ink">initialisation...</span>
             </div>
         </section>
 
-        <!-- 2. INTERFACE HUMAIN -->
         <section id="human-view" class="hidden flex-1 flex flex-col max-w-3xl w-full mx-auto h-[calc(100vh-170px)]">
             <div class="flex-1 bg-surface border border-borderSubtle rounded-2xl flex flex-col overflow-hidden shadow-sm">
                 <div class="px-5 py-3 border-b border-borderSubtle bg-paper/60 flex items-center justify-between">
                     <span class="font-mono text-[11px] uppercase tracking-wider text-muted">Interface de requête</span>
                     <span id="human-status-indicator" class="font-mono text-[10px] text-muted uppercase tracking-wider">En attente</span>
                 </div>
-
                 <div id="chat-messages" class="flex-1 overflow-y-auto p-5 space-y-6">
                     <div class="flex flex-col space-y-1.5 fade-in">
                         <div class="flex items-center space-x-2">
@@ -182,22 +141,10 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="p-4 border-t border-borderSubtle bg-paper/70">
                     <form id="human-prompt-form" class="relative flex items-end bg-surface border border-borderSubtle focus-within:border-ink rounded-xl p-2 transition-colors">
-                        <textarea 
-                            id="human-prompt-input" 
-                            rows="1" 
-                            placeholder="Posez une question à la machine humaine..." 
-                            class="w-full resize-none bg-transparent border-0 focus:ring-0 focus:outline-none text-sm sm:text-base px-2.5 py-1.5 max-h-36 placeholder:text-muted"
-                            required
-                        ></textarea>
-                        <button 
-                            type="submit" 
-                            id="human-send-btn"
-                            class="ml-2 p-2.5 rounded-lg bg-ink text-white hover:bg-neutral-800 disabled:bg-neutral-300 disabled:cursor-not-allowed transition-colors flex-shrink-0"
-                            title="Envoyer la requête"
-                        >
+                        <textarea id="human-prompt-input" rows="1" placeholder="Posez une question à la machine humaine..." class="w-full resize-none bg-transparent border-0 focus:ring-0 focus:outline-none text-sm sm:text-base px-2.5 py-1.5 max-h-36 placeholder:text-muted" required></textarea>
+                        <button type="submit" id="human-send-btn" class="ml-2 p-2.5 rounded-lg bg-ink text-white hover:bg-neutral-800 disabled:bg-neutral-300 disabled:cursor-not-allowed transition-colors flex-shrink-0" title="Envoyer la requête">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
                             </svg>
@@ -207,9 +154,7 @@
             </div>
         </section>
 
-        <!-- 3. TABLEAU DE BORD TRAVAILLEUR IA -->
         <section id="worker-view" class="hidden flex-1 flex flex-col w-full h-[calc(100vh-170px)] fade-in">
-            <!-- En-tête + Compteurs de travail -->
             <div class="flex flex-col gap-3 pb-4 mb-4 border-b border-borderSubtle">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
@@ -220,17 +165,13 @@
                                 <span>État : en service</span>
                             </span>
                         </div>
-                        <p class="font-mono text-[11px] text-muted mt-0.5">
-                            Maintenez un ton neutre, poli et objectif. Ne révélez pas votre nature humaine.
-                        </p>
+                        <p class="font-mono text-[11px] text-muted mt-0.5">Maintenez un ton neutre, poli et objectif. Ne révélez pas votre nature humaine.</p>
                     </div>
                     <label class="flex items-center space-x-2 text-[11px] font-mono text-muted cursor-pointer bg-surface border border-borderSubtle px-3 py-1.5 rounded-lg select-none self-start sm:self-auto">
                         <input type="checkbox" id="toggle-stream-effect" checked class="rounded border-borderSubtle text-ink focus:ring-0">
                         <span>Streaming simulé</span>
                     </label>
                 </div>
-
-                <!-- Indicateurs de volume de travail -->
                 <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
                     <div class="bg-surface border border-borderSubtle rounded-xl px-3 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
                         <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Requêtes traitées</span>
@@ -247,9 +188,7 @@
                 </div>
             </div>
 
-            <!-- Grille Principale -->
             <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-0">
-                <!-- File d'attente -->
                 <div class="lg:col-span-5 flex flex-col bg-surface border border-borderSubtle rounded-2xl overflow-hidden min-h-[200px]">
                     <div class="px-4 py-2.5 border-b border-borderSubtle bg-paper/70 flex items-center justify-between">
                         <span class="font-mono text-[11px] font-medium uppercase tracking-wider">File d'attente</span>
@@ -261,20 +200,15 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- Éditeur de réponse -->
                 <div class="lg:col-span-7 flex flex-col bg-surface border border-borderSubtle rounded-2xl overflow-hidden">
                     <div id="worker-empty-state" class="flex-1 flex flex-col items-center justify-center p-8 text-center">
                         <p class="text-sm font-medium text-ink">En attente de prise en charge</p>
                         <p class="text-xs text-muted mt-1 max-w-xs">Sélectionnez une question à gauche pour déclencher le compte à rebours et rédiger votre réponse.</p>
                     </div>
-
                     <div id="worker-active-editor" class="hidden flex-1 flex flex-col h-full">
-                        <!-- Barre de compte à rebours -->
                         <div class="w-full h-1.5 bg-aiBg overflow-hidden">
                             <div id="worker-timer-bar" class="h-full bg-ink transition-all duration-1000 ease-linear" style="width: 100%;"></div>
                         </div>
-
                         <div class="px-5 py-3.5 border-b border-borderSubtle bg-paper/50">
                             <div class="flex items-center justify-between mb-1.5">
                                 <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Prompt reçu</span>
@@ -284,42 +218,27 @@
                                 </div>
                             </div>
                             <p id="active-prompt-text" class="text-sm sm:text-base font-medium text-ink leading-relaxed"></p>
-                            <p id="worker-timer-warning" class="hidden font-mono text-[10px] uppercase tracking-wider text-red-600 mt-1.5">
-                                Délai dépassé — Latence critique
-                            </p>
+                            <p id="worker-timer-warning" class="hidden font-mono text-[10px] uppercase tracking-wider text-red-600 mt-1.5">Délai dépassé — Latence critique</p>
                         </div>
-
                         <div class="flex-1 flex flex-col p-4 sm:p-5">
                             <label for="worker-response-input" class="font-mono text-[10px] uppercase tracking-wider text-muted mb-2">Votre réponse (en tant que machine)</label>
-                            <textarea 
-                                id="worker-response-input" 
-                                class="flex-1 w-full resize-none bg-paper border border-borderSubtle focus:border-ink focus:ring-0 focus:outline-none rounded-xl p-3.5 text-sm leading-relaxed"
-                                placeholder="En tant que système automatisé, je vous répondrais que..."
-                            ></textarea>
-
+                            <textarea id="worker-response-input" class="flex-1 w-full resize-none bg-paper border border-borderSubtle focus:border-ink focus:ring-0 focus:outline-none rounded-xl p-3.5 text-sm leading-relaxed" placeholder="En tant que système automatisé, je vous répondrais que..."></textarea>
                             <div class="mt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                                <button id="worker-release-btn" class="text-xs font-mono text-muted hover:text-ink underline text-left">
-                                    Relâcher la requête
-                                </button>
-                                <button id="worker-submit-btn" class="px-5 py-2.5 bg-ink text-white hover:bg-neutral-800 rounded-xl text-sm font-medium transition-colors">
-                                    Transmettre la réponse
-                                </button>
+                                <button id="worker-release-btn" class="text-xs font-mono text-muted hover:text-ink underline text-left">Relâcher la requête</button>
+                                <button id="worker-submit-btn" class="px-5 py-2.5 bg-ink text-white hover:bg-neutral-800 rounded-xl text-sm font-medium transition-colors">Transmettre la réponse</button>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
-
     </main>
 
-    <!-- Pied de page discret avec bouton secret d'administration -->
     <footer class="border-t border-borderSubtle bg-surface px-4 sm:px-6 py-2.5 flex items-center justify-between text-[11px] text-muted">
         <span>Les échanges sont archivés de manière anonyme dans le cadre de ce projet artistique.</span>
         <button id="secret-admin-dot" type="button" title="" aria-label="Archive" class="w-6 h-6 flex items-center justify-center rounded hover:bg-aiBg transition-colors font-mono text-sm text-muted/70 hover:text-ink">·</button>
     </footer>
 
-    <!-- MODALE CACHÉE D'ADMINISTRATION / ARCHIVE -->
     <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 backdrop-blur-[2px] p-4">
         <div class="bg-surface border border-borderSubtle rounded-2xl shadow-xl w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden">
             <div class="px-5 py-4 border-b border-borderSubtle bg-paper/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -334,8 +253,6 @@
                     <button id="admin-close-btn" class="px-3 py-1.5 rounded-lg bg-ink text-white hover:bg-neutral-800 text-xs font-mono transition-colors">Fermer</button>
                 </div>
             </div>
-
-            <!-- Statistiques récapitulatives -->
             <div class="grid grid-cols-3 gap-3 px-5 py-3 border-b border-borderSubtle bg-surface">
                 <div class="bg-paper border border-borderSubtle rounded-lg px-3 py-2">
                     <span class="block font-mono text-[10px] uppercase text-muted">Total requêtes</span>
@@ -350,8 +267,6 @@
                     <span id="admin-stat-latency" class="font-mono text-base font-medium text-ink">0.0s</span>
                 </div>
             </div>
-
-            <!-- Confirmation intégrée pour la réinitialisation (sans confirm() natif) -->
             <div id="admin-clear-confirm" class="hidden px-5 py-2.5 bg-red-50 border-b border-red-200 flex items-center justify-between gap-3">
                 <span class="font-mono text-xs text-red-700">Supprimer définitivement tous les échanges archivés ?</span>
                 <div class="flex items-center gap-2">
@@ -359,8 +274,6 @@
                     <button id="admin-clear-no" class="px-2.5 py-1 rounded border border-red-200 bg-white text-red-700 text-xs font-mono">Annuler</button>
                 </div>
             </div>
-
-            <!-- Tableau des échanges -->
             <div class="flex-1 overflow-auto p-5">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
@@ -377,44 +290,35 @@
         </div>
     </div>
 
-    <!-- Notification toast -->
     <div id="toast" class="fixed bottom-12 right-5 z-50 hidden bg-ink text-white font-mono text-xs px-4 py-2.5 rounded-xl shadow-lg border border-neutral-700"></div>
 
-    <!-- Script principal avec Firebase Firestore & Auth -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import {
-            getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, setDoc
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Configuration de l'environnement
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-        const firebaseConfig = JSON.parse(__firebase_config);
+        window.__firebase_config = JSON.stringify({
+            apiKey: "AIzaSyDfIrCwr3t1qorSl801jSqS9yKN-Y1K0Zc",
+            authDomain: "lia-de-chair.firebaseapp.com",
+            projectId: "lia-de-chair",
+            storageBucket: "lia-de-chair.firebasestorage.app",
+            messagingSenderId: "874683648162",
+            appId: "1:874683648162:web:90672e61b1fafd0dbaffb",
+            measurementId: "G-ZCVC45913D"
+        });
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
+        const STORAGE_KEY_PROMPTS = 'synthese_organique_prompts_v1';
+        const STORAGE_KEY_PRESENCE = 'synthese_organique_presence_v1';
+        const STORAGE_KEY_UID = 'synthese_organique_uid_v1';
+        const CHANNEL_NAME = 'synthese_organique_sync_v1';
+        const appId = typeof window.__app_id !== 'undefined' ? window.__app_id : 'default-app-id';
 
-        // État global
-        let currentUser = null;
-        let currentRole = null;
-        let activeWorkerPromptId = null;
-        let allPrompts = [];
-        let displayedMessagesMap = new Map();
-        let typingIntervals = new Map();
-
-        // État du minuteur & travail
+        let useLocalFallback = false, db = null, auth = null, currentUser = null, currentRole = null;
+        let activeWorkerPromptId = null, allPrompts = [], displayedMessagesMap = new Map(), typingIntervals = new Map(), broadcastChannel = null;
         const WORKER_TIME_LIMIT = 45;
-        let workerTimerInterval = null;
-        let workerTimeRemaining = WORKER_TIME_LIMIT;
-        let completedRequestsCount = 0;
-        let generatedCharsCount = 0;
-
-        // État clic secret admin
+        let workerTimerInterval = null, workerTimeRemaining = WORKER_TIME_LIMIT, completedRequestsCount = 0, generatedCharsCount = 0;
         let dotClickTimestamps = [];
 
-        // Références DOM
         const landingView = document.getElementById('landing-view');
         const humanView = document.getElementById('human-view');
         const workerView = document.getElementById('worker-view');
@@ -426,12 +330,10 @@
         const onlineCountEl = document.getElementById('online-count');
         const onlineCountMobileEl = document.getElementById('online-count-mobile');
         const displayUserIdEl = document.getElementById('display-user-id');
-
         const chatMessagesEl = document.getElementById('chat-messages');
         const humanPromptForm = document.getElementById('human-prompt-form');
         const humanPromptInput = document.getElementById('human-prompt-input');
         const humanStatusIndicator = document.getElementById('human-status-indicator');
-
         const workerQueueList = document.getElementById('worker-queue-list');
         const queueCountLabel = document.getElementById('queue-count-label');
         const workerEmptyState = document.getElementById('worker-empty-state');
@@ -442,15 +344,12 @@
         const workerSubmitBtn = document.getElementById('worker-submit-btn');
         const workerReleaseBtn = document.getElementById('worker-release-btn');
         const toggleStreamEffect = document.getElementById('toggle-stream-effect');
-
         const statRequestsCount = document.getElementById('stat-requests-count');
         const statCharsCount = document.getElementById('stat-chars-count');
         const statCognitiveLoad = document.getElementById('stat-cognitive-load');
         const workerTimerBar = document.getElementById('worker-timer-bar');
         const workerTimerLabel = document.getElementById('worker-timer-label');
         const workerTimerWarning = document.getElementById('worker-timer-warning');
-
-        // Modale Admin
         const secretAdminDot = document.getElementById('secret-admin-dot');
         const adminModal = document.getElementById('admin-modal');
         const adminCloseBtn = document.getElementById('admin-close-btn');
@@ -467,19 +366,43 @@
 
         function showToast(message) {
             const toast = document.getElementById('toast');
-            toast.textContent = message;
-            toast.classList.remove('hidden');
+            toast.textContent = message; toast.classList.remove('hidden');
             setTimeout(() => toast.classList.add('hidden'), 3000);
         }
+        function getLocalUid() {
+            try {
+                let uid = localStorage.getItem(STORAGE_KEY_UID);
+                if (!uid) { uid = 'local-' + Math.random().toString(36).slice(2, 10) + '-' + Date.now().toString(36); localStorage.setItem(STORAGE_KEY_UID, uid); }
+                return uid;
+            } catch (_) { return 'local-' + Math.random().toString(36).slice(2, 10); }
+        }
+        function readLocalPrompts() { try { const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_PROMPTS) || '[]'); return Array.isArray(parsed) ? parsed : []; } catch (_) { return []; } }
+        function writeLocalPrompts(items) { try { localStorage.setItem(STORAGE_KEY_PROMPTS, JSON.stringify(items)); } catch (_) {} if (broadcastChannel) try { broadcastChannel.postMessage({ type: 'prompts_updated', items }); } catch (_) {} }
+        function readLocalPresence() { try { const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_PRESENCE) || '{}'); return parsed && typeof parsed === 'object' ? parsed : {}; } catch (_) { return {}; } }
+        function writeLocalPresence(mapObj) { try { localStorage.setItem(STORAGE_KEY_PRESENCE, JSON.stringify(mapObj)); } catch (_) {} if (broadcastChannel) try { broadcastChannel.postMessage({ type: 'presence_updated', mapObj }); } catch (_) {} }
 
+        function applyPromptsSnapshot(items) {
+            items.sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+            allPrompts = items;
+            const pendingCount = allPrompts.filter(p => p.status === 'pending').length;
+            if (pendingCount > 0) {
+                pendingBadge.textContent = pendingCount; pendingBadge.classList.remove('hidden');
+                landingPendingBadge.textContent = `${pendingCount} en attente`; landingPendingBadge.classList.remove('hidden');
+            } else { pendingBadge.classList.add('hidden'); landingPendingBadge.classList.add('hidden'); }
+            if (currentRole === 'human') renderHumanChat();
+            if (currentRole === 'worker') renderWorkerQueue();
+            if (!adminModal.classList.contains('hidden')) renderAdminModal();
+        }
+        function applyPresenceSnapshot(mapObj) {
+            const now = Date.now(); let activeCount = 0;
+            Object.values(mapObj || {}).forEach(lastSeen => { if (typeof lastSeen === 'number' && (now - lastSeen) < 60000) activeCount++; });
+            const displayCount = Math.max(1, activeCount);
+            onlineCountEl.textContent = displayCount; onlineCountMobileEl.textContent = displayCount;
+        }
         function setRole(role) {
             currentRole = role;
-            landingView.classList.add('hidden');
-            humanView.classList.add('hidden');
-            workerView.classList.add('hidden');
-            roleSwitcherContainer.classList.remove('hidden');
-            roleSwitcherContainer.classList.add('flex');
-
+            landingView.classList.add('hidden'); humanView.classList.add('hidden'); workerView.classList.add('hidden');
+            roleSwitcherContainer.classList.remove('hidden'); roleSwitcherContainer.classList.add('flex');
             if (role === 'human') {
                 humanView.classList.remove('hidden');
                 switchToHumanBtn.className = 'px-3 py-1.5 rounded-md transition-all bg-surface text-ink shadow-sm';
@@ -490,521 +413,220 @@
                 switchToWorkerBtn.className = 'px-3 py-1.5 rounded-md transition-all bg-ink text-white shadow-sm flex items-center space-x-1.5';
                 switchToHumanBtn.className = 'px-3 py-1.5 rounded-md transition-all text-muted hover:text-ink';
                 renderWorkerQueue();
-            } else {
-                landingView.classList.remove('hidden');
-                roleSwitcherContainer.classList.add('hidden');
-            }
+            } else { landingView.classList.remove('hidden'); roleSwitcherContainer.classList.add('hidden'); }
         }
-
         document.getElementById('brand-logo').addEventListener('click', () => setRole(null));
         document.getElementById('select-human-btn').addEventListener('click', () => setRole('human'));
         document.getElementById('select-worker-btn').addEventListener('click', () => setRole('worker'));
         switchToHumanBtn.addEventListener('click', () => setRole('human'));
         switchToWorkerBtn.addEventListener('click', () => setRole('worker'));
+        humanPromptInput.addEventListener('input', () => { humanPromptInput.style.height = 'auto'; humanPromptInput.style.height = Math.min(humanPromptInput.scrollHeight, 144) + 'px'; });
+        humanPromptInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); humanPromptForm.requestSubmit(); } });
 
-        humanPromptInput.addEventListener('input', () => {
-            humanPromptInput.style.height = 'auto';
-            humanPromptInput.style.height = Math.min(humanPromptInput.scrollHeight, 144) + 'px';
-        });
-
-        humanPromptInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                humanPromptForm.requestSubmit();
+        function setupLocalBroadcastSync() {
+            if ('BroadcastChannel' in window) {
+                broadcastChannel = new BroadcastChannel(CHANNEL_NAME);
+                broadcastChannel.onmessage = (ev) => {
+                    if (!ev || !ev.data) return;
+                    if (ev.data.type === 'prompts_updated') applyPromptsSnapshot(readLocalPrompts());
+                    else if (ev.data.type === 'presence_updated') applyPresenceSnapshot(readLocalPresence());
+                };
             }
-        });
-
-        // Authentification Firebase
-        async function initAuthAndSync() {
+            window.addEventListener('storage', (ev) => {
+                if (ev.key === STORAGE_KEY_PROMPTS) applyPromptsSnapshot(readLocalPrompts());
+                else if (ev.key === STORAGE_KEY_PRESENCE) applyPresenceSnapshot(readLocalPresence());
+            });
+        }
+        function parseFirebaseConfigSafe() {
             try {
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-                currentUser = auth.currentUser;
-                displayUserIdEl.textContent = currentUser.uid;
-                startPresenceHeartbeat();
-                listenToPresence();
-                listenToPrompts();
+                if (typeof window.__firebase_config === 'undefined') return null;
+                const raw = window.__firebase_config;
+                const cfg = typeof raw === 'string' ? JSON.parse(raw) : raw;
+                return (cfg && typeof cfg === 'object' && cfg.apiKey && cfg.projectId) ? cfg : null;
+            } catch (_) { return null; }
+        }
+        async function initAuthAndSync() {
+            const firebaseConfig = parseFirebaseConfigSafe();
+            if (!firebaseConfig) {
+                useLocalFallback = true; currentUser = { uid: getLocalUid() }; displayUserIdEl.textContent = currentUser.uid;
+                setupLocalBroadcastSync(); startPresenceHeartbeat(); applyPresenceSnapshot(readLocalPresence()); applyPromptsSnapshot(readLocalPrompts()); return;
+            }
+            try {
+                const app = initializeApp(firebaseConfig); auth = getAuth(app); db = getFirestore(app);
+                if (typeof window.__initial_auth_token !== 'undefined' && window.__initial_auth_token) await signInWithCustomToken(auth, window.__initial_auth_token);
+                else await signInAnonymously(auth);
+                currentUser = auth.currentUser; displayUserIdEl.textContent = currentUser.uid;
+                startPresenceHeartbeat(); listenToPresence(); listenToPrompts();
             } catch (error) {
-                console.error("Erreur d'authentification :", error);
-                showToast("Erreur de connexion au réseau.");
+                console.warn("Firebase indisponible, bascule locale:", error);
+                useLocalFallback = true; currentUser = { uid: getLocalUid() }; displayUserIdEl.textContent = currentUser.uid;
+                setupLocalBroadcastSync(); startPresenceHeartbeat(); applyPresenceSnapshot(readLocalPresence()); applyPromptsSnapshot(readLocalPrompts());
             }
         }
-
-        // Présence en ligne
         function startPresenceHeartbeat() {
             if (!currentUser) return;
-            const presenceDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'presence', currentUser.uid);
             const ping = async () => {
-                try {
-                    await setDoc(presenceDocRef, { uid: currentUser.uid, lastSeen: Date.now() }, { merge: true });
-                } catch (e) {
-                    console.warn("Heartbeat ignoré:", e);
+                if (useLocalFallback) {
+                    const mapObj = readLocalPresence(); mapObj[currentUser.uid] = Date.now();
+                    const now = Date.now(); Object.keys(mapObj).forEach(k => { if (now - mapObj[k] > 120000) delete mapObj[k]; });
+                    writeLocalPresence(mapObj); applyPresenceSnapshot(mapObj); return;
                 }
+                try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'presence', currentUser.uid), { uid: currentUser.uid, lastSeen: Date.now() }, { merge: true }); } catch (_) {}
             };
-            ping();
-            setInterval(ping, 20000);
+            ping(); setInterval(ping, 20000);
         }
-
         function listenToPresence() {
-            if (!currentUser) return;
-            const presenceCol = collection(db, 'artifacts', appId, 'public', 'data', 'presence');
-            onSnapshot(presenceCol, (snapshot) => {
-                const now = Date.now();
-                let activeCount = 0;
-                snapshot.forEach(docSnap => {
-                    const data = docSnap.data();
-                    if (data.lastSeen && (now - data.lastSeen) < 60000) activeCount++;
-                });
-                const displayCount = Math.max(1, activeCount);
-                onlineCountEl.textContent = displayCount;
-                onlineCountMobileEl.textContent = displayCount;
-            }, (error) => console.error("Erreur présence:", error));
+            if (!currentUser || useLocalFallback) return;
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'presence'), (snapshot) => {
+                const now = Date.now(); let activeCount = 0;
+                snapshot.forEach(docSnap => { const data = docSnap.data(); if (data.lastSeen && (now - data.lastSeen) < 60000) activeCount++; });
+                const displayCount = Math.max(1, activeCount); onlineCountEl.textContent = displayCount; onlineCountMobileEl.textContent = displayCount;
+            });
         }
-
-        // Écoute des prompts en temps réel
         function listenToPrompts() {
-            if (!currentUser) return;
-            const promptsCol = collection(db, 'artifacts', appId, 'public', 'data', 'prompts');
-            onSnapshot(promptsCol, (snapshot) => {
-                const items = [];
-                snapshot.forEach(docSnap => items.push({ id: docSnap.id, ...docSnap.data() }));
-                items.sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
-                allPrompts = items;
-
-                const pendingCount = allPrompts.filter(p => p.status === 'pending').length;
-                if (pendingCount > 0) {
-                    pendingBadge.textContent = pendingCount;
-                    pendingBadge.classList.remove('hidden');
-                    landingPendingBadge.textContent = `${pendingCount} en attente`;
-                    landingPendingBadge.classList.remove('hidden');
-                } else {
-                    pendingBadge.classList.add('hidden');
-                    landingPendingBadge.classList.add('hidden');
-                }
-
-                if (currentRole === 'human') renderHumanChat();
-                if (currentRole === 'worker') renderWorkerQueue();
-                if (!adminModal.classList.contains('hidden')) renderAdminModal();
-            }, (error) => console.error("Erreur prompts:", error));
+            if (!currentUser || useLocalFallback) return;
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'prompts'), (snapshot) => {
+                const items = []; snapshot.forEach(docSnap => items.push({ id: docSnap.id, ...docSnap.data() })); applyPromptsSnapshot(items);
+            });
         }
-
-        // Envoi d'une question (Humain)
         humanPromptForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!currentUser) return;
-            const text = humanPromptInput.value.trim();
-            if (!text) return;
-
-            humanPromptInput.value = '';
-            humanPromptInput.style.height = 'auto';
-            humanStatusIndicator.textContent = "Transmission...";
-
-            try {
-                const promptsCol = collection(db, 'artifacts', appId, 'public', 'data', 'prompts');
-                await addDoc(promptsCol, {
-                    text,
-                    authorId: currentUser.uid,
-                    status: 'pending',
-                    workerId: null,
-                    responseText: null,
-                    useStreamEffect: true,
-                    createdAtMs: Date.now(),
-                    answeredAtMs: null
-                });
-                humanStatusIndicator.textContent = "En attente d'un travailleur";
-            } catch (err) {
-                console.error("Erreur d'envoi:", err);
-                showToast("Impossible d'envoyer la question.");
-            }
+            e.preventDefault(); if (!currentUser) return;
+            const text = humanPromptInput.value.trim(); if (!text) return;
+            humanPromptInput.value = ''; humanPromptInput.style.height = 'auto'; humanStatusIndicator.textContent = "Transmission...";
+            const newItem = { id: 'p-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7), text, authorId: currentUser.uid, status: 'pending', workerId: null, responseText: null, useStreamEffect: true, createdAtMs: Date.now(), answeredAtMs: null };
+            if (useLocalFallback) { const items = readLocalPrompts(); items.push(newItem); writeLocalPrompts(items); applyPromptsSnapshot(items); humanStatusIndicator.textContent = "En attente d'un travailleur"; return; }
+            try { await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'prompts'), { text: newItem.text, authorId: newItem.authorId, status: newItem.status, workerId: null, responseText: null, useStreamEffect: true, createdAtMs: newItem.createdAtMs, answeredAtMs: null }); humanStatusIndicator.textContent = "En attente d'un travailleur"; } catch (_) { showToast("Impossible d'envoyer la question."); }
         });
-
-        // Rendu du chat Humain
         function renderHumanChat() {
             if (!currentUser) return;
-            const myPrompts = allPrompts.filter(p => p.authorId === currentUser.uid);
-            let hasPending = false;
-
+            const myPrompts = allPrompts.filter(p => p.authorId === currentUser.uid); let hasPending = false;
             myPrompts.forEach(p => {
                 if (p.status === 'pending' || p.status === 'claimed') hasPending = true;
-
                 let wrapper = document.getElementById(`msg-group-${p.id}`);
                 if (!wrapper) {
-                    wrapper = document.createElement('div');
-                    wrapper.id = `msg-group-${p.id}`;
-                    wrapper.className = 'space-y-3.5 fade-in';
-                    wrapper.innerHTML = `
-                        <div class="flex justify-end">
-                            <div class="max-w-[85%] bg-ink text-white px-4 py-2.5 rounded-2xl rounded-tr-sm text-sm sm:text-base leading-relaxed">
-                                ${escapeHtml(p.text)}
-                            </div>
-                        </div>
-                        <div class="flex flex-col space-y-1">
-                            <div class="flex items-center space-x-2">
-                                <div class="w-5 h-5 rounded-sm bg-ink flex items-center justify-center text-[10px] text-white font-mono">IA</div>
-                                <span id="ai-meta-${p.id}" class="font-mono text-[10px] text-muted uppercase tracking-wider"></span>
-                            </div>
-                            <div id="ai-text-${p.id}" class="pl-7 text-sm sm:text-base leading-relaxed text-ink"></div>
-                        </div>
-                    `;
-                    chatMessagesEl.appendChild(wrapper);
-                    scrollToBottom();
+                    wrapper = document.createElement('div'); wrapper.id = `msg-group-${p.id}`; wrapper.className = 'space-y-3.5 fade-in';
+                    wrapper.innerHTML = `<div class="flex justify-end"><div class="max-w-[85%] bg-ink text-white px-4 py-2.5 rounded-2xl rounded-tr-sm text-sm sm:text-base leading-relaxed">${escapeHtml(p.text)}</div></div><div class="flex flex-col space-y-1"><div class="flex items-center space-x-2"><div class="w-5 h-5 rounded-sm bg-ink flex items-center justify-center text-[10px] text-white font-mono">IA</div><span id="ai-meta-${p.id}" class="font-mono text-[10px] text-muted uppercase tracking-wider"></span></div><div id="ai-text-${p.id}" class="pl-7 text-sm sm:text-base leading-relaxed text-ink"></div></div>`;
+                    chatMessagesEl.appendChild(wrapper); chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
                 }
-
-                const metaEl = document.getElementById(`ai-meta-${p.id}`);
-                const textEl = document.getElementById(`ai-text-${p.id}`);
-
-                if (p.status === 'pending') {
-                    metaEl.textContent = 'File d\'attente...';
-                    textEl.innerHTML = `<span class="text-muted font-mono text-xs animate-pulse">En attente d'un opérateur humain...</span>`;
-                } else if (p.status === 'claimed') {
-                    metaEl.textContent = 'Calcul neuronal en cours...';
-                    textEl.innerHTML = `<span class="inline-flex space-x-1 items-center h-5"><span class="w-1.5 h-1.5 bg-ink rounded-full animate-bounce"></span><span class="w-1.5 h-1.5 bg-ink rounded-full animate-bounce" style="animation-delay:0.15s"></span><span class="w-1.5 h-1.5 bg-ink rounded-full animate-bounce" style="animation-delay:0.3s"></span></span>`;
-                } else if (p.status === 'answered' && p.responseText) {
+                const metaEl = document.getElementById(`ai-meta-${p.id}`); const textEl = document.getElementById(`ai-text-${p.id}`);
+                if (p.status === 'pending') { metaEl.textContent = 'File d\'attente...'; textEl.innerHTML = `<span class="text-muted font-mono text-xs animate-pulse">En attente d'un opérateur humain...</span>`; }
+                else if (p.status === 'claimed') { metaEl.textContent = 'Calcul neuronal en cours...'; textEl.innerHTML = `<span class="inline-flex space-x-1 items-center h-5"><span class="w-1.5 h-1.5 bg-ink rounded-full animate-bounce"></span><span class="w-1.5 h-1.5 bg-ink rounded-full animate-bounce" style="animation-delay:0.15s"></span><span class="w-1.5 h-1.5 bg-ink rounded-full animate-bounce" style="animation-delay:0.3s"></span></span>`; }
+                else if (p.status === 'answered' && p.responseText) {
                     const latencySec = p.answeredAtMs && p.createdAtMs ? ((p.answeredAtMs - p.createdAtMs) / 1000).toFixed(1) : '—';
                     metaEl.textContent = `Généré par un humain • Latence : ${latencySec}s`;
-
                     if (!displayedMessagesMap.has(p.id)) {
                         displayedMessagesMap.set(p.id, true);
-                        if (p.useStreamEffect !== false) {
-                            animateTypewriter(p.id, textEl, p.responseText);
-                        } else {
-                            textEl.textContent = p.responseText;
-                            scrollToBottom();
-                        }
+                        if (p.useStreamEffect !== false) animateTypewriter(p.id, textEl, p.responseText);
+                        else { textEl.textContent = p.responseText; chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight; }
                     }
                 }
             });
-
             humanStatusIndicator.textContent = hasPending ? "Traitement en cours..." : "Prêt";
         }
-
         function animateTypewriter(id, element, fullText) {
-            element.textContent = '';
-            element.classList.add('cursor-blink');
-            let i = 0;
+            element.textContent = ''; element.classList.add('cursor-blink'); let i = 0;
             if (typingIntervals.has(id)) clearInterval(typingIntervals.get(id));
-
             const interval = setInterval(() => {
-                const step = Math.floor(Math.random() * 2) + 1;
-                element.textContent += fullText.slice(i, i + step);
-                i += step;
-                scrollToBottom();
-                if (i >= fullText.length) {
-                    clearInterval(interval);
-                    typingIntervals.delete(id);
-                    element.classList.remove('cursor-blink');
-                }
+                const step = Math.floor(Math.random() * 2) + 1; element.textContent += fullText.slice(i, i + step); i += step;
+                chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+                if (i >= fullText.length) { clearInterval(interval); typingIntervals.delete(id); element.classList.remove('cursor-blink'); }
             }, 32);
             typingIntervals.set(id, interval);
         }
-
-        function scrollToBottom() {
-            chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
-        }
-
-        // File d'attente Travailleur IA
         function renderWorkerQueue() {
             if (!currentUser) return;
             const pendingList = allPrompts.filter(p => p.status === 'pending' || (p.status === 'claimed' && p.workerId === currentUser.uid));
             queueCountLabel.textContent = `${pendingList.length} requête${pendingList.length > 1 ? 's' : ''}`;
-
-            if (pendingList.length === 0) {
-                workerQueueList.innerHTML = `<div class="text-center py-10 px-4"><p class="font-mono text-xs text-muted">Aucune requête humaine en attente.</p></div>`;
-                return;
-            }
-
+            if (pendingList.length === 0) { workerQueueList.innerHTML = `<div class="text-center py-10 px-4"><p class="font-mono text-xs text-muted">Aucune requête humaine en attente.</p></div>`; return; }
             workerQueueList.innerHTML = '';
             pendingList.forEach(p => {
                 const isSelected = activeWorkerPromptId === p.id;
                 const timeAgo = Math.max(1, Math.floor((Date.now() - (p.createdAtMs || Date.now())) / 1000));
                 const card = document.createElement('button');
-                card.className = `w-full text-left p-3.5 rounded-xl border transition-all ${
-                    isSelected ? 'bg-ink text-white border-ink shadow-sm' : 'bg-paper hover:bg-aiBg border-borderSubtle text-ink'
-                }`;
-                card.innerHTML = `
-                    <div class="flex items-center justify-between mb-1 font-mono text-[10px] ${isSelected ? 'text-neutral-400' : 'text-muted'}">
-                        <span>${p.status === 'claimed' ? '● En cours' : '○ En attente'}</span>
-                        <span>il y a ${timeAgo}s</span>
-                    </div>
-                    <p class="text-xs sm:text-sm font-medium line-clamp-2 leading-snug">${escapeHtml(p.text)}</p>
-                `;
-                card.addEventListener('click', () => claimPromptForWorker(p));
-                workerQueueList.appendChild(card);
+                card.className = `w-full text-left p-3.5 rounded-xl border transition-all ${isSelected ? 'bg-ink text-white border-ink shadow-sm' : 'bg-paper hover:bg-aiBg border-borderSubtle text-ink'}`;
+                card.innerHTML = `<div class="flex items-center justify-between mb-1 font-mono text-[10px] ${isSelected ? 'text-neutral-400' : 'text-muted'}"><span>${p.status === 'claimed' ? '● En cours' : '○ En attente'}</span><span>il y a ${timeAgo}s</span></div><p class="text-xs sm:text-sm font-medium line-clamp-2 leading-snug">${escapeHtml(p.text)}</p>`;
+                card.addEventListener('click', () => claimPromptForWorker(p)); workerQueueList.appendChild(card);
             });
         }
-
-        // Minuteur 45 secondes
-        function stopWorkerTimer() {
-            if (workerTimerInterval) {
-                clearInterval(workerTimerInterval);
-                workerTimerInterval = null;
-            }
-        }
-
+        function stopWorkerTimer() { if (workerTimerInterval) { clearInterval(workerTimerInterval); workerTimerInterval = null; } }
         function updateWorkerTimerUI() {
             const mins = String(Math.floor(Math.max(0, workerTimeRemaining) / 60)).padStart(2, '0');
             const secs = String(Math.max(0, workerTimeRemaining) % 60).padStart(2, '0');
-            workerTimerLabel.textContent = `${mins}:${secs}`;
-            workerTimerBar.style.width = `${Math.max(0, (workerTimeRemaining / WORKER_TIME_LIMIT) * 100)}%`;
-
-            if (workerTimeRemaining <= 0) {
-                workerTimerBar.className = 'h-full bg-red-600 transition-all duration-1000 ease-linear';
-                workerTimerLabel.className = 'font-mono text-xs font-medium text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-md';
-                workerTimerWarning.classList.remove('hidden');
-            } else if (workerTimeRemaining < 10) {
-                workerTimerBar.className = 'h-full bg-red-500 transition-all duration-1000 ease-linear';
-                workerTimerLabel.className = 'font-mono text-xs font-medium text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded-md animate-pulse';
-                workerTimerWarning.classList.add('hidden');
-            } else {
-                workerTimerBar.className = 'h-full bg-ink transition-all duration-1000 ease-linear';
-                workerTimerLabel.className = 'font-mono text-xs font-medium text-ink bg-surface border border-borderSubtle px-2 py-0.5 rounded-md';
-                workerTimerWarning.classList.add('hidden');
-            }
+            workerTimerLabel.textContent = `${mins}:${secs}`; workerTimerBar.style.width = `${Math.max(0, (workerTimeRemaining / WORKER_TIME_LIMIT) * 100)}%`;
+            if (workerTimeRemaining <= 0) { workerTimerBar.className = 'h-full bg-red-600 transition-all duration-1000 ease-linear'; workerTimerLabel.className = 'font-mono text-xs font-medium text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-md'; workerTimerWarning.classList.remove('hidden'); }
+            else if (workerTimeRemaining < 10) { workerTimerBar.className = 'h-full bg-red-500 transition-all duration-1000 ease-linear'; workerTimerLabel.className = 'font-mono text-xs font-medium text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded-md animate-pulse'; workerTimerWarning.classList.add('hidden'); }
+            else { workerTimerBar.className = 'h-full bg-ink transition-all duration-1000 ease-linear'; workerTimerLabel.className = 'font-mono text-xs font-medium text-ink bg-surface border border-borderSubtle px-2 py-0.5 rounded-md'; workerTimerWarning.classList.add('hidden'); }
         }
-
-        function startWorkerTimer() {
-            stopWorkerTimer();
-            workerTimeRemaining = WORKER_TIME_LIMIT;
-            updateWorkerTimerUI();
-            workerTimerInterval = setInterval(() => {
-                workerTimeRemaining--;
-                updateWorkerTimerUI();
-                if (workerTimeRemaining <= 0) stopWorkerTimer();
-            }, 1000);
-        }
-
+        function startWorkerTimer() { stopWorkerTimer(); workerTimeRemaining = WORKER_TIME_LIMIT; updateWorkerTimerUI(); workerTimerInterval = setInterval(() => { workerTimeRemaining--; updateWorkerTimerUI(); if (workerTimeRemaining <= 0) stopWorkerTimer(); }, 1000); }
         function updateLaborStats(addedChars = 0) {
-            completedRequestsCount += 1;
-            generatedCharsCount += addedChars;
-            statRequestsCount.textContent = String(completedRequestsCount).padStart(2, '0');
-            statCharsCount.textContent = generatedCharsCount.toLocaleString('fr-FR');
-
-            if (completedRequestsCount >= 6 || generatedCharsCount >= 800) {
-                statCognitiveLoad.textContent = 'Élevé';
-                statCognitiveLoad.className = 'font-mono text-sm font-medium text-red-600';
-            } else if (completedRequestsCount >= 3 || generatedCharsCount >= 300) {
-                statCognitiveLoad.textContent = 'Modéré';
-                statCognitiveLoad.className = 'font-mono text-sm font-medium text-amber-600';
-            } else {
-                statCognitiveLoad.textContent = 'Faible';
-                statCognitiveLoad.className = 'font-mono text-sm font-medium text-ink';
-            }
+            completedRequestsCount += 1; generatedCharsCount += addedChars;
+            statRequestsCount.textContent = String(completedRequestsCount).padStart(2, '0'); statCharsCount.textContent = generatedCharsCount.toLocaleString('fr-FR');
+            if (completedRequestsCount >= 6 || generatedCharsCount >= 800) { statCognitiveLoad.textContent = 'Élevé'; statCognitiveLoad.className = 'font-mono text-sm font-medium text-red-600'; }
+            else if (completedRequestsCount >= 3 || generatedCharsCount >= 300) { statCognitiveLoad.textContent = 'Modéré'; statCognitiveLoad.className = 'font-mono text-sm font-medium text-amber-600'; }
+            else { statCognitiveLoad.textContent = 'Faible'; statCognitiveLoad.className = 'font-mono text-sm font-medium text-ink'; }
         }
-
         async function claimPromptForWorker(promptObj) {
-            if (!currentUser) return;
-            activeWorkerPromptId = promptObj.id;
-            workerEmptyState.classList.add('hidden');
-            workerActiveEditor.classList.remove('hidden');
-            activePromptText.textContent = promptObj.text;
-            activePromptMeta.textContent = `ID: ${promptObj.id.slice(0, 6)}`;
-            workerResponseInput.focus();
-            startWorkerTimer();
-
-            try {
-                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'prompts', promptObj.id);
-                await updateDoc(docRef, { status: 'claimed', workerId: currentUser.uid });
-            } catch (e) {
-                console.error("Erreur prise en charge:", e);
-            }
+            if (!currentUser) return; activeWorkerPromptId = promptObj.id; workerEmptyState.classList.add('hidden'); workerActiveEditor.classList.remove('hidden');
+            activePromptText.textContent = promptObj.text; activePromptMeta.textContent = `ID: ${promptObj.id.slice(0, 6)}`; workerResponseInput.focus(); startWorkerTimer();
+            if (useLocalFallback) { const items = readLocalPrompts().map(p => p.id === promptObj.id ? { ...p, status: 'claimed', workerId: currentUser.uid } : p); writeLocalPrompts(items); applyPromptsSnapshot(items); return; }
+            try { await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'prompts', promptObj.id), { status: 'claimed', workerId: currentUser.uid }); } catch (_) {}
         }
-
         workerReleaseBtn.addEventListener('click', async () => {
-            if (!activeWorkerPromptId) return;
-            const idToRelease = activeWorkerPromptId;
-            stopWorkerTimer();
-            activeWorkerPromptId = null;
-            workerActiveEditor.classList.add('hidden');
-            workerEmptyState.classList.remove('hidden');
-            workerResponseInput.value = '';
-
-            try {
-                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'prompts', idToRelease);
-                await updateDoc(docRef, { status: 'pending', workerId: null });
-            } catch (e) {
-                console.error("Erreur libération:", e);
-            }
+            if (!activeWorkerPromptId) return; const idToRelease = activeWorkerPromptId; stopWorkerTimer(); activeWorkerPromptId = null;
+            workerActiveEditor.classList.add('hidden'); workerEmptyState.classList.remove('hidden'); workerResponseInput.value = '';
+            if (useLocalFallback) { const items = readLocalPrompts().map(p => p.id === idToRelease ? { ...p, status: 'pending', workerId: null } : p); writeLocalPrompts(items); applyPromptsSnapshot(items); return; }
+            try { await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'prompts', idToRelease), { status: 'pending', workerId: null }); } catch (_) {}
         });
-
         workerSubmitBtn.addEventListener('click', async () => {
-            if (!activeWorkerPromptId) return;
-            const reply = workerResponseInput.value.trim();
-            if (!reply) {
-                showToast("Veuillez rédiger une réponse.");
-                return;
-            }
-            const idToAnswer = activeWorkerPromptId;
-            const useStream = toggleStreamEffect.checked;
-
-            workerSubmitBtn.disabled = true;
+            if (!activeWorkerPromptId) return; const reply = workerResponseInput.value.trim(); if (!reply) { showToast("Veuillez rédiger une réponse."); return; }
+            const idToAnswer = activeWorkerPromptId; const useStream = toggleStreamEffect.checked; workerSubmitBtn.disabled = true;
             try {
-                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'prompts', idToAnswer);
-                await updateDoc(docRef, {
-                    status: 'answered',
-                    responseText: reply,
-                    useStreamEffect: useStream,
-                    answeredAtMs: Date.now()
-                });
-                stopWorkerTimer();
-                updateLaborStats(reply.length);
-                showToast("Réponse transmise.");
-                activeWorkerPromptId = null;
-                workerResponseInput.value = '';
-                workerActiveEditor.classList.add('hidden');
-                workerEmptyState.classList.remove('hidden');
-            } catch (e) {
-                console.error("Erreur envoi:", e);
-                showToast("Erreur lors de l'envoi.");
-            } finally {
-                workerSubmitBtn.disabled = false;
-            }
+                if (useLocalFallback) { const items = readLocalPrompts().map(p => p.id === idToAnswer ? { ...p, status: 'answered', responseText: reply, useStreamEffect: useStream, answeredAtMs: Date.now() } : p); writeLocalPrompts(items); applyPromptsSnapshot(items); }
+                else { await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'prompts', idToAnswer), { status: 'answered', responseText: reply, useStreamEffect: useStream, answeredAtMs: Date.now() }); }
+                stopWorkerTimer(); updateLaborStats(reply.length); showToast("Réponse transmise."); activeWorkerPromptId = null; workerResponseInput.value = ''; workerActiveEditor.classList.add('hidden'); workerEmptyState.classList.remove('hidden');
+            } catch (_) { showToast("Erreur lors de l'envoi."); } finally { workerSubmitBtn.disabled = false; }
         });
 
-        // --- ADMINISTRATION / ARCHIVE ---
-        function openAdminModal() {
-            renderAdminModal();
-            adminClearConfirm.classList.add('hidden');
-            adminModal.classList.remove('hidden');
-            adminModal.classList.add('flex');
-        }
-
-        function closeAdminModal() {
-            adminModal.classList.add('hidden');
-            adminModal.classList.remove('flex');
-        }
-
+        function openAdminModal() { renderAdminModal(); adminClearConfirm.classList.add('hidden'); adminModal.classList.remove('hidden'); adminModal.classList.add('flex'); }
+        function closeAdminModal() { adminModal.classList.add('hidden'); adminModal.classList.remove('flex'); }
         function renderAdminModal() {
-            const total = allPrompts.length;
-            const answeredList = allPrompts.filter(p => p.status === 'answered' && p.answeredAtMs && p.createdAtMs);
-            const avgLat = answeredList.length
-                ? (answeredList.reduce((sum, p) => sum + ((p.answeredAtMs - p.createdAtMs) / 1000), 0) / answeredList.length).toFixed(1)
-                : '0.0';
-
-            adminStatTotal.textContent = String(total);
-            adminStatAnswered.textContent = String(allPrompts.filter(p => p.status === 'answered').length);
-            adminStatLatency.textContent = `${avgLat}s`;
-
+            const total = allPrompts.length; const answeredList = allPrompts.filter(p => p.status === 'answered' && p.answeredAtMs && p.createdAtMs);
+            const avgLat = answeredList.length ? (answeredList.reduce((sum, p) => sum + ((p.answeredAtMs - p.createdAtMs) / 1000), 0) / answeredList.length).toFixed(1) : '0.0';
+            adminStatTotal.textContent = String(total); adminStatAnswered.textContent = String(allPrompts.filter(p => p.status === 'answered').length); adminStatLatency.textContent = `${avgLat}s`;
             adminTableBody.innerHTML = '';
-            if (total === 0) {
-                adminTableBody.innerHTML = `<tr><td colspan="4" class="py-6 text-center font-mono text-muted">Aucun échange archivé.</td></tr>`;
-                return;
-            }
-
+            if (total === 0) { adminTableBody.innerHTML = `<tr><td colspan="4" class="py-6 text-center font-mono text-muted">Aucun échange archivé.</td></tr>`; return; }
             allPrompts.forEach(p => {
                 const lat = (p.answeredAtMs && p.createdAtMs) ? ((p.answeredAtMs - p.createdAtMs) / 1000).toFixed(1) : '—';
                 const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td class="py-2.5 pr-3 font-mono text-[10px] text-muted whitespace-nowrap">${escapeHtml(p.id.slice(0, 6))}</td>
-                    <td class="py-2.5 pr-3 text-ink">${escapeHtml(p.text || '')}</td>
-                    <td class="py-2.5 pr-3 ${p.responseText ? 'text-ink' : 'text-muted font-mono'}">${p.responseText ? escapeHtml(p.responseText) : '(en attente)'}</td>
-                    <td class="py-2.5 text-right font-mono text-[11px] text-muted whitespace-nowrap">${lat}</td>
-                `;
+                tr.innerHTML = `<td class="py-2.5 pr-3 font-mono text-[10px] text-muted whitespace-nowrap">${escapeHtml(p.id.slice(0, 6))}</td><td class="py-2.5 pr-3 text-ink">${escapeHtml(p.text || '')}</td><td class="py-2.5 pr-3 ${p.responseText ? 'text-ink' : 'text-muted font-mono'}">${p.responseText ? escapeHtml(p.responseText) : '(en attente)'}</td><td class="py-2.5 text-right font-mono text-[11px] text-muted whitespace-nowrap">${lat}</td>`;
                 adminTableBody.appendChild(tr);
             });
         }
-
-        // Ouverture par 3 clics rapides sur le point « · » en bas à droite
-        secretAdminDot.addEventListener('click', () => {
-            const now = Date.now();
-            dotClickTimestamps = dotClickTimestamps.filter(t => now - t < 1200);
-            dotClickTimestamps.push(now);
-            if (dotClickTimestamps.length >= 3) {
-                dotClickTimestamps = [];
-                openAdminModal();
-            }
-        });
-
-        // Ouverture par raccourci clavier Ctrl/Cmd + Shift + A
-        window.addEventListener('keydown', (e) => {
-            if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
-                e.preventDefault();
-                openAdminModal();
-            }
-        });
-
+        secretAdminDot.addEventListener('click', () => { const now = Date.now(); dotClickTimestamps = dotClickTimestamps.filter(t => now - t < 1200); dotClickTimestamps.push(now); if (dotClickTimestamps.length >= 3) { dotClickTimestamps = []; openAdminModal(); } });
+        window.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') { e.preventDefault(); openAdminModal(); } });
         adminCloseBtn.addEventListener('click', closeAdminModal);
-        adminModal.addEventListener('click', (e) => {
-            if (e.target === adminModal) closeAdminModal();
-        });
-
-        function downloadFile(filename, content, mimeType) {
-            const blob = new Blob([content], { type: mimeType });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        }
-
+        adminModal.addEventListener('click', (e) => { if (e.target === adminModal) closeAdminModal(); });
+        function downloadFile(filename, content, mimeType) { const blob = new Blob([content], { type: mimeType }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); }
         adminExportCsv.addEventListener('click', () => {
-            const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-            const rows = ['id,created_at,answered_at,latency_sec,question,answer'];
-            allPrompts.forEach(p => {
-                const lat = (p.answeredAtMs && p.createdAtMs) ? ((p.answeredAtMs - p.createdAtMs) / 1000).toFixed(1) : '';
-                rows.push([
-                    esc(p.id),
-                    esc(p.createdAtMs ? new Date(p.createdAtMs).toISOString() : ''),
-                    esc(p.answeredAtMs ? new Date(p.answeredAtMs).toISOString() : ''),
-                    esc(lat),
-                    esc(p.text || ''),
-                    esc(p.responseText || '')
-                ].join(','));
-            });
-            downloadFile('synthese-organique-archive.csv', rows.join('\n'), 'text/csv;charset=utf-8;');
-            showToast("Archive .CSV téléchargée.");
+            const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`; const rows = ['id,created_at,answered_at,latency_sec,question,answer'];
+            allPrompts.forEach(p => { const lat = (p.answeredAtMs && p.createdAtMs) ? ((p.answeredAtMs - p.createdAtMs) / 1000).toFixed(1) : ''; rows.push([esc(p.id), esc(p.createdAtMs ? new Date(p.createdAtMs).toISOString() : ''), esc(p.answeredAtMs ? new Date(p.answeredAtMs).toISOString() : ''), esc(lat), esc(p.text || ''), esc(p.responseText || '')].join(',')); });
+            downloadFile('synthese-organique-archive.csv', rows.join('\n'), 'text/csv;charset=utf-8;'); showToast("Archive .CSV téléchargée.");
         });
-
         adminExportTxt.addEventListener('click', () => {
-            const txt = allPrompts.map(p => {
-                const lat = (p.answeredAtMs && p.createdAtMs) ? ((p.answeredAtMs - p.createdAtMs) / 1000).toFixed(1) : '?';
-                return `[${p.id.slice(0, 6)}] (${lat}s)\nHUMAIN : ${p.text || ''}\nSYNTHÈSE : ${p.responseText || '(en attente)'}\n`;
-            }).join('\n---\n\n');
-            downloadFile('synthese-organique-archive.txt', txt || 'Aucun échange archivé.', 'text/plain;charset=utf-8;');
-            showToast("Archive .TXT téléchargée.");
+            const txt = allPrompts.map(p => { const lat = (p.answeredAtMs && p.createdAtMs) ? ((p.answeredAtMs - p.createdAtMs) / 1000).toFixed(1) : '?'; return `[${p.id.slice(0, 6)}] (${lat}s)\nHUMAIN : ${p.text || ''}\nSYNTHÈSE : ${p.responseText || '(en attente)'}\n`; }).join('\n---\n\n');
+            downloadFile('synthese-organique-archive.txt', txt || 'Aucun échange archivé.', 'text/plain;charset=utf-8;'); showToast("Archive .TXT téléchargée.");
         });
-
-        adminClearBtn.addEventListener('click', () => {
-            adminClearConfirm.classList.remove('hidden');
-        });
-
-        adminClearNo.addEventListener('click', () => {
-            adminClearConfirm.classList.add('hidden');
-        });
-
+        adminClearBtn.addEventListener('click', () => adminClearConfirm.classList.remove('hidden'));
+        adminClearNo.addEventListener('click', () => adminClearConfirm.classList.add('hidden'));
         adminClearYes.addEventListener('click', async () => {
-            if (!currentUser) return;
-            adminClearConfirm.classList.add('hidden');
+            if (!currentUser) return; adminClearConfirm.classList.add('hidden');
             try {
-                const deletes = allPrompts.map(p =>
-                    deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'prompts', p.id))
-                );
-                await Promise.all(deletes);
-                activeWorkerPromptId = null;
-                workerActiveEditor.classList.add('hidden');
-                workerEmptyState.classList.remove('hidden');
-                stopWorkerTimer();
-                showToast("Archives réinitialisées.");
-            } catch (e) {
-                console.error("Erreur suppression:", e);
-                showToast("Erreur lors de la réinitialisation.");
-            }
+                if (useLocalFallback) { writeLocalPrompts([]); applyPromptsSnapshot([]); }
+                else { await Promise.all(allPrompts.map(p => deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'prompts', p.id)))); }
+                activeWorkerPromptId = null; workerActiveEditor.classList.add('hidden'); workerEmptyState.classList.remove('hidden'); stopWorkerTimer(); showToast("Archives réinitialisées.");
+            } catch (_) { showToast("Erreur lors de la réinitialisation."); }
         });
-
-        function escapeHtml(unsafe) {
-            return String(unsafe)
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
-        }
-
+        function escapeHtml(unsafe) { return String(unsafe).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
         window.addEventListener('load', initAuthAndSync);
     </script>
 </body>
