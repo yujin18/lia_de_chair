@@ -612,7 +612,7 @@
 
             try {
                 const promptsCol = collection(db, 'artifacts', appId, 'public', 'data', 'prompts');
-                await addDoc(promptsCol, {
+                const docRef = await addDoc(promptsCol, {
                     text,
                     authorId: currentUser.uid,
                     status: 'pending',
@@ -622,6 +622,13 @@
                     createdAtMs: Date.now(),
                     answeredAtMs: null
                 });
+                try {
+                    const prev = JSON.parse(localStorage.getItem('lia_human_prompt_ids') || '[]');
+                    if (!prev.includes(docRef.id)) {
+                        prev.push(docRef.id);
+                        localStorage.setItem('lia_human_prompt_ids', JSON.stringify(prev.slice(-100)));
+                    }
+                } catch (e) {}
                 humanStatusIndicator.textContent = "En attente d'un travailleur";
             } catch (err) {
                 console.error("Erreur d'envoi:", err);
@@ -632,7 +639,8 @@
         // Rendu du chat Humain
         function renderHumanChat() {
             if (!currentUser) return;
-            const myPrompts = allPrompts.filter(p => p.authorId === currentUser.uid);
+            const savedHumanIds = new Set(JSON.parse(localStorage.getItem('lia_human_prompt_ids') || '[]'));
+            const myPrompts = allPrompts.filter(p => p.authorId === currentUser.uid || savedHumanIds.has(p.id));
             let hasPending = false;
 
             myPrompts.forEach(p => {
